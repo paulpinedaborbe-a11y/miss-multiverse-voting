@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MISS MULTIVERSE | Country Power of the Year</title>
+<style>
+:root{--navy:#10254b;--blue:#2463c7;--pale:#edf4ff;--ink:#17243a;--muted:#65748b}
+*{box-sizing:border-box}body{margin:0;background:linear-gradient(145deg,#eef5ff,#fff 55%,#e8f0ff);font-family:Arial,sans-serif;color:var(--ink)}
+header{background:linear-gradient(120deg,#10254b,#2463c7);color:white;text-align:center;padding:34px 16px}
+header .star{font-size:28px}h1{margin:8px 0;font-size:clamp(25px,5vw,42px);letter-spacing:2px}header p{margin:8px 0 0;color:#dbe8ff}
+main{max-width:900px;margin:24px auto;padding:0 14px}.panel{background:white;border:1px solid #dce6f5;border-radius:18px;padding:20px;margin-bottom:18px;box-shadow:0 8px 28px #173c7410}
+h2{margin:0 0 8px;color:var(--navy)}.hint{color:var(--muted);font-size:14px;line-height:1.5}
+.delegate{display:grid;grid-template-columns:1fr 110px;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid #edf1f7}
+.delegate:last-child{border-bottom:0}.who{font-weight:700}.country{font-size:13px;color:var(--muted);margin-top:3px}
+select{width:100%;padding:10px;border:1px solid #c9d7ec;border-radius:10px;background:#f8fbff;font-size:15px}
+button{border:0;border-radius:12px;padding:13px 18px;background:var(--blue);color:white;font-weight:700;font-size:15px;cursor:pointer}button:disabled{opacity:.55;cursor:wait}
+.actions{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-top:16px}#status{font-size:14px;color:var(--muted)}
+table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:11px 8px;border-bottom:1px solid #edf1f7}th{color:var(--muted);font-size:12px;text-transform:uppercase}td:last-child,th:last-child{text-align:right;font-weight:700}
+.rank{font-weight:700;color:var(--blue);width:44px}.empty{color:var(--muted);padding:16px 0}footer{text-align:center;color:var(--muted);font-size:12px;padding:12px 20px 32px}
+@media(max-width:520px){.panel{padding:15px}.delegate{grid-template-columns:1fr 95px}}
+</style>
+</head>
+<body>
+<header><div class="star">âœ¦</div><h1>MISS MULTIVERSE</h1><p>FIRST EDITION Â· COUNTRY POWER OF THE YEAR</p></header>
+<main>
+<section class="panel">
+<h2>Cast your vote</h2>
+<p class="hint">Give every delegate a score from 1 to 3 points. Every delegate must receive a score before you submit. Self-voting is allowed, and repeat submissions are accepted.</p>
+<div id="ballot"></div>
+<div class="actions"><button id="submit">SUBMIT BALLOT</button><span id="status" role="status">Your ballot will be recorded on the server.</span></div>
+</section>
+<section class="panel">
+<h2>Live leaderboard</h2>
+<p class="hint">The shared leaderboard refreshes automatically every 10 seconds.</p>
+<div id="leaderboard" class="empty">Loading leaderboardâ€¦</div>
+</section>
+</main>
+<footer>MISS MULTIVERSE Â· OFFICIAL PUBLIC VOTING</footer>
+<script>
+const delegates = [{"name": "Carol De Vill", "flag": "ðŸ‡µðŸ‡­", "country": "Philippines"}, {"name": "Dolle Blushe", "flag": "ðŸ‡ªðŸ‡¸", "country": "Spain"}, {"name": "Blushgeton", "flag": "ðŸ‡¦ðŸ‡º", "country": "Australia"}, {"name": "Shanique Blackwood", "flag": "ðŸ‡¯ðŸ‡²", "country": "Jamaica"}, {"name": "Linamoon Dorski", "flag": "ðŸ‡¹ðŸ‡­", "country": "Thailand"}, {"name": "Azure Jewe Royale", "flag": "ðŸ‡±ðŸ‡°", "country": "Sri Lanka"}, {"name": "Jessie Royale", "flag": "ðŸ‡¯ðŸ‡µ", "country": "Japan"}, {"name": "Pawnza", "flag": "ðŸ‡¨ðŸ‡­", "country": "Switzerland"}, {"name": "IlizÃ­a Vein", "flag": "ðŸ‡¨ðŸ‡´", "country": "Colombia"}, {"name": "Jenny Thalia Brown", "flag": "ðŸ‡ºðŸ‡¸", "country": "USA"}, {"name": "Zatanna Zatara", "flag": "ðŸ‡²ðŸ‡½", "country": "Mexico"}, {"name": "Seo Kim", "flag": "ðŸ‡°ðŸ‡·", "country": "South Korea"}];
+const ballot = document.getElementById('ballot');
+delegates.forEach((d,i)=>{
+ const row=document.createElement('div');row.className='delegate';
+ const info=document.createElement('div');
+ const who=document.createElement('div');who.className='who';who.textContent=d.flag+' '+d.name;
+ const country=document.createElement('div');country.className='country';country.textContent=d.country;
+ info.append(who,country);
+ const select=document.createElement('select');select.id='score-'+i;select.setAttribute('aria-label','Score for '+d.name);
+ select.innerHTML='<option value="">Choose points</option><option value="1">1 point</option><option value="2">2 points</option><option value="3">3 points</option>';
+ row.append(info,select);ballot.append(row);
+});
+const statusEl=document.getElementById('status');
+document.getElementById('submit').addEventListener('click',async()=>{
+ const scores=delegates.map((_,i)=>Number(document.getElementById('score-'+i).value));
+ if(scores.some(x=>![1,2,3].includes(x))){statusEl.textContent='Please score all 12 delegates first.';return;}
+ const btn=document.getElementById('submit');btn.disabled=true;statusEl.textContent='Submitting your ballotâ€¦';
+ try{
+  const res=await fetch('/.netlify/functions/vote',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({scores})});
+  const data=await res.json();if(!res.ok)throw new Error(data.error||'Unable to submit ballot.');
+  statusEl.textContent='Your ballot has been recorded! Thank you for voting.';
+  await loadLeaderboard();
+ }catch(e){statusEl.textContent='Submission failed: '+e.message;}
+ finally{btn.disabled=false;}
+});
+async function loadLeaderboard(){
+ const target=document.getElementById('leaderboard');
+ try{
+  const res=await fetch('/.netlify/functions/leaderboard',{cache:'no-store'});
+  const data=await res.json();if(!res.ok)throw new Error(data.error||'Could not load leaderboard.');
+  const rows=data.leaderboard||[];
+  if(!rows.length){target.className='empty';target.textContent='No votes have been submitted yet.';return;}
+  rows.sort((a,b)=>b.points-a.points||a.name.localeCompare(b.name));
+  const table=document.createElement('table');const thead=document.createElement('thead');thead.innerHTML='<tr><th>Rank</th><th>Delegate</th><th>Points</th></tr>';table.append(thead);
+  const tbody=document.createElement('tbody');
+  rows.forEach((r,i)=>{const tr=document.createElement('tr');const rank=document.createElement('td');rank.className='rank';rank.textContent='#'+(i+1);const name=document.createElement('td');name.textContent=r.flag+' '+r.name;const points=document.createElement('td');points.textContent=r.points;tr.append(rank,name,points);tbody.append(tr);});
+  table.append(tbody);target.className='';target.replaceChildren(table);
+ }catch(e){target.className='empty';target.textContent='Leaderboard unavailable: '+e.message;}
+}
+loadLeaderboard();setInterval(loadLeaderboard,10000);
+</script>
+</body></html>
